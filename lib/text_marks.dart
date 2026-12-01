@@ -218,11 +218,12 @@ List<TextMark> shiftMarks({
   } else if (marks.isNotEmpty) {
     inherited = marks.first;
   }
-  return [
-    ...marks.take(prefix),
-    ...List.filled(newText.length - prefix - suffix, typing ?? inherited),
-    ...marks.skip(oldText.length - suffix),
-  ];
+  marks.replaceRange(
+    prefix,
+    oldText.length - suffix,
+    List.filled(newText.length - prefix - suffix, typing ?? inherited),
+  );
+  return marks;
 }
 
 /// متحكم نص يلوّن وينسّق كل جزء على حدة.

@@ -127,7 +127,8 @@ class _EditorPageState extends State<EditorPage> {
   void changed() {
     dirty = true;
     // يحفظ كل أقل من ثانية حتى أثناء الكتابة المتواصلة.
-    saveTimer ??= Timer(const Duration(milliseconds: 800), () {
+    saveTimer?.cancel();
+    saveTimer = Timer(const Duration(milliseconds: 800), () {
       saveTimer = null;
       flush();
     });
@@ -145,6 +146,7 @@ class _EditorPageState extends State<EditorPage> {
     if (!force && !persisted && draft.isEmpty) return true;
     if (dirty) draft.updatedAt = DateTime.now();
     dirty = false;
+    draft.spans = contentController.styles;
     try {
       await widget.store.save(draft.copy());
       persisted = true;
@@ -832,7 +834,6 @@ class _EditorPageState extends State<EditorPage> {
               textAlign: align,
               onChanged: (value) {
                 draft.content = value;
-                draft.spans = contentController.styles;
                 changed();
               },
               style: TextStyle(
