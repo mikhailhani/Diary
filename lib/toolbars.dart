@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'models.dart';
+import 'pixel_icons.dart';
 import 'pixel_ui.dart';
 import 'theme.dart';
 
@@ -25,9 +26,12 @@ class ToolButton extends StatelessWidget {
     return IconButton(
       tooltip: label,
       onPressed: onPressed,
-      icon: Icon(icon),
+      iconSize: 24,
+      icon: pixelIconFor(icon),
       color: selected ? bg : ink,
       style: IconButton.styleFrom(
+        minimumSize: const Size(52, 52),
+        tapTargetSize: MaterialTapTargetSize.padded,
         backgroundColor: selected ? accent : Colors.transparent,
         shape: PixelBorder(
           step: 3,
@@ -69,13 +73,13 @@ class ToolPill extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 18, color: color),
-                  const SizedBox(width: 5),
+                  pixelIconFor(icon!, size: 24, color: color),
+                  const SizedBox(width: 6),
                 ],
                 Text(label, style: pixelText(17, color: color)),
               ],
@@ -96,7 +100,7 @@ class ToolRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 48,
+      height: 58,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -124,7 +128,7 @@ class ColorDot extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(9),
         child: Container(
           width: 26,
           height: 26,
@@ -157,14 +161,14 @@ class ModeBar extends StatelessWidget {
           onTap: () => onChanged(value),
           child: Container(
             margin: const EdgeInsets.all(4),
-            padding: const EdgeInsets.symmetric(vertical: 3),
+            padding: const EdgeInsets.symmetric(vertical: 7),
             decoration: value == mode
                 ? pixelBox(color: moss.withValues(alpha: 0.35))
                 : null,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, color: color),
+                pixelIconFor(icon, size: 24, color: color),
                 Text(label, style: pixelText(15, color: color)),
               ],
             ),
