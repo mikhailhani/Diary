@@ -396,7 +396,7 @@ class _IntroSceneState extends State<IntroScene>
             : '${greetingFor(scene)} يا $name';
         final titleSize = math.min(60.0, math.max(34.0, l.px * 6));
         final bubble = look.bubble.trim();
-        final bubbleX = l.ax + 16 * l.px + 2;
+        final bubbleX = l.ax + 13 * l.px;
         return Stack(
           fit: StackFit.expand,
           children: [

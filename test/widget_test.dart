@@ -119,6 +119,17 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('The speech bubble shows its text', (tester) async {
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: TextDirection.rtl,
+        child: Center(child: SpeechBubble(text: 'يوم جميل')),
+      ),
+    );
+    expect(find.text('يوم جميل'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('The face can be drawn for every mood', (tester) async {
     await tester.pumpWidget(
       Directionality(

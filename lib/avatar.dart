@@ -540,7 +540,7 @@ class AvatarPreview extends StatelessWidget {
   }
 }
 
-/// فقاعة كلام تخرج من الشخصية.
+/// فقاعة كلام على طراز الكرتون، وذيلها يشير إلى الشخصية.
 class SpeechBubble extends StatelessWidget {
   const SpeechBubble({super.key, required this.text});
 
@@ -548,47 +548,65 @@ class SpeechBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      textDirection: TextDirection.ltr,
-      children: [
-        const SizedBox(
-          width: 10,
-          height: 18,
-          child: CustomPaint(painter: _TailPainter()),
+    return CustomPaint(
+      painter: const _BubblePainter(),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(26, 9, 16, 17),
+        child: Text(
+          text,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          style: pixelText(18, color: const Color(0xFF241A16)),
         ),
-        Flexible(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: pixelBox(color: ink, border: bg),
-            child: Text(
-              text,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: pixelText(17, color: bg),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
-class _TailPainter extends CustomPainter {
-  const _TailPainter();
+class _BubblePainter extends CustomPainter {
+  const _BubblePainter();
+
+  static const _tail = 14.0;
+  static const _drop = 9.0;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = ink;
-    // مثلث من مربعات يشير إلى الشخصية.
-    canvas
-      ..drawRect(const Rect.fromLTWH(0, 6, 4, 4), paint)
-      ..drawRect(const Rect.fromLTWH(4, 3, 4, 10), paint)
-      ..drawRect(const Rect.fromLTWH(8, 0, 4, 16), paint);
+    final bottom = size.height - _drop;
+    final body = RRect.fromLTRBR(
+      _tail,
+      0,
+      size.width,
+      bottom,
+      const Radius.circular(18),
+    );
+    // ذيل منحنٍ ينزل نحو الشخصية.
+    final tail = Path()
+      ..moveTo(_tail + 2, bottom - 24)
+      ..quadraticBezierTo(_tail - 4, bottom - 6, 0, size.height)
+      ..quadraticBezierTo(_tail + 8, bottom + 1, _tail + 20, bottom - 2)
+      ..close();
+    final shape = Path.combine(
+      PathOperation.union,
+      Path()..addRRect(body),
+      tail,
+    );
+    canvas.drawPath(
+      shape.shift(const Offset(2, 3)),
+      Paint()..color = const Color(0x33000000),
+    );
+    canvas.drawPath(shape, Paint()..color = const Color(0xFFFFFDF4));
+    canvas.drawPath(
+      shape,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeJoin = StrokeJoin.round
+        ..color = const Color(0xFF241A16),
+    );
   }
 
   @override
-  bool shouldRepaint(_TailPainter oldDelegate) => false;
+  bool shouldRepaint(_BubblePainter oldDelegate) => false;
 }
 
 /// الطبقة المتحركة: العصافير واليراعات والشخصية.
