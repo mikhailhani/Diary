@@ -30,8 +30,7 @@ const palette = <Color>[
 ThemeData buildTheme() {
   return ThemeData(
     brightness: Brightness.dark,
-    // خط واحد لكل التطبيق.
-    fontFamily: pixelFont,
+    // النصوص الأساسية تستخدم خط النظام لتشكيل عربي أوضح؛ البيكسل للعناوين والزخرفة.
     textTheme: const TextTheme(
       bodyLarge: TextStyle(fontSize: 19),
       bodyMedium: TextStyle(fontSize: 18),
@@ -93,3 +92,4 @@ ThemeData buildTheme() {
     ),
   );
 }
+

@@ -16,8 +16,8 @@ Future<String?> showLibrary(BuildContext context) {
     'قوالب': () => [for (final e in writingTemplates.entries) (e.key, e.value)],
     for (final group in promptGroups.entries)
       group.key: () => [for (final q in group.value) (q, '✦ $q\n')],
-    'آيات': () => [for (final m in verses) ('${m.text}\n${m.source}', quote(m))],
-    'أشعار': () => [for (final m in poems) ('${m.text}\n${m.source}', quote(m))],
+    'أفكار': () => [for (final m in thoughts) ('${m.text}\n${m.source}', quote(m))],
+    'أسئلة': () => [for (final m in questions) ('${m.text}\n${m.source}', quote(m))],
     'زخارف': () => [
       for (final e in writingDecorations.entries)
         ('${e.key} ${e.value.trim()}', e.value),
@@ -90,3 +90,4 @@ Future<String?> showLibrary(BuildContext context) {
     ),
   );
 }
+

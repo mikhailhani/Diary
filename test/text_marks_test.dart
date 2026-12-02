@@ -39,6 +39,33 @@ void main() {
     expect(marks[6].color, 0xFFFF0000);
   });
 
+  test('Highlight survives serialization and can be removed without losing color', () {
+    final c = RichDiaryController(text: 'hello');
+    c.selection = const TextSelection(baseOffset: 0, extentOffset: 5);
+    c.format((m) => m.withColor(0xFFFF0000).withHighlight(0xFFFFFF00));
+    var marks = decodeMarks(c.styles, c.text.length);
+    expect(marks.every((m) => m.highlight == 0xFFFFFF00), isTrue);
+    expect(marks.every((m) => m.color == 0xFFFF0000), isTrue);
+
+    c.format((m) => m.withHighlight(null));
+    marks = decodeMarks(c.styles, c.text.length);
+    expect(marks.every((m) => m.highlight == null), isTrue);
+    expect(marks.every((m) => m.color == 0xFFFF0000), isTrue);
+  });
+
+  test('Highlight selected without selection applies to subsequent typing', () {
+    final c = RichDiaryController(text: 'ab');
+    c.selection = const TextSelection.collapsed(offset: 2);
+    c.format((m) => m.withHighlight(0xFFFFFF00));
+    c.value = const TextEditingValue(
+      text: 'abc',
+      selection: TextSelection.collapsed(offset: 3),
+    );
+    final marks = decodeMarks(c.styles, 3);
+    expect(marks[1].highlight, isNull);
+    expect(marks[2].highlight, 0xFFFFFF00);
+  });
+
   test('A style chosen without selection applies to new text only', () {
     final c = RichDiaryController(text: 'ab');
     c.selection = const TextSelection.collapsed(offset: 2);
@@ -52,3 +79,4 @@ void main() {
     expect(marks[2].bold, isTrue);
   });
 }
+

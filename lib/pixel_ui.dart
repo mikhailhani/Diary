@@ -174,7 +174,7 @@ class DailyMessageBox extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            showsVerse(date, mode) ? '✝ آية اليوم' : '❧ بيت اليوم',
+            showsQuestion(date, mode) ? 'سؤال اليوم' : 'فكرة اليوم',
             style: pixelText(18, color: firefly),
           ),
           Text(
@@ -192,3 +192,4 @@ class DailyMessageBox extends StatelessWidget {
     );
   }
 }
+

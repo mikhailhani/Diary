@@ -247,10 +247,47 @@ class SqliteStore implements DiaryStore {
     return {for (final row in rows) row['file'] as String};
   }
 
+  bool _sameRows(
+    List<Map<String, Object?>> left,
+    List<Map<String, Object?>> right,
+  ) {
+    if (left.length != right.length) return false;
+    for (var i = 0; i < left.length; i++) {
+      if (left[i].length != right[i].length) return false;
+      for (final key in left[i].keys) {
+        if (left[i][key] != right[i][key]) return false;
+      }
+    }
+    return true;
+  }
+
   @override
   Future<void> save(DiaryEntry entry) async {
     final oldFiles = await _filesOf(entry.id);
-    // كل التغييرات في عملية واحدة: إما تُحفظ كلها أو لا شيء.
+    final oldImages = await _db.query(
+      'images',
+      where: 'entry_id = ?',
+      whereArgs: [entry.id],
+      orderBy: 'position',
+    );
+    final oldStrokes = await _db.query(
+      'strokes',
+      where: 'entry_id = ?',
+      whereArgs: [entry.id],
+      orderBy: 'position',
+    );
+    final nextImages = [
+      for (var i = 0; i < entry.images.length; i++)
+        entry.images[i].toRow(entry.id, i),
+    ];
+    final nextStrokes = [
+      for (var i = 0; i < entry.strokes.length; i++)
+        entry.strokes[i].toRow(entry.id, i),
+    ];
+    final imagesChanged = !_sameRows(oldImages, nextImages);
+    final strokesChanged = !_sameRows(oldStrokes, nextStrokes);
+
+    // حفظ النص وحده لا يعيد كتابة الصور والرسومات بلا داعٍ.
     await _db.transaction((txn) async {
       final changed = await txn.update(
         'entries',
@@ -259,16 +296,23 @@ class SqliteStore implements DiaryStore {
         whereArgs: [entry.id],
       );
       if (changed == 0) await txn.insert('entries', entry.toRow());
-      await txn.delete('images', where: 'entry_id = ?', whereArgs: [entry.id]);
-      await txn.delete('strokes', where: 'entry_id = ?', whereArgs: [entry.id]);
-      final batch = txn.batch();
-      for (var i = 0; i < entry.images.length; i++) {
-        batch.insert('images', entry.images[i].toRow(entry.id, i));
+
+      if (imagesChanged) {
+        await txn.delete('images', where: 'entry_id = ?', whereArgs: [entry.id]);
+        final batch = txn.batch();
+        for (final row in nextImages) {
+          batch.insert('images', row);
+        }
+        await batch.commit(noResult: true);
       }
-      for (var i = 0; i < entry.strokes.length; i++) {
-        batch.insert('strokes', entry.strokes[i].toRow(entry.id, i));
+      if (strokesChanged) {
+        await txn.delete('strokes', where: 'entry_id = ?', whereArgs: [entry.id]);
+        final batch = txn.batch();
+        for (final row in nextStrokes) {
+          batch.insert('strokes', row);
+        }
+        await batch.commit(noResult: true);
       }
-      await batch.commit(noResult: true);
     });
     final kept = {for (final image in entry.images) image.file};
     await _deleteFiles(oldFiles.difference(kept));
@@ -332,3 +376,4 @@ class SqliteStore implements DiaryStore {
   @override
   String imagePath(String file) => '$_imageDir/$file';
 }
+

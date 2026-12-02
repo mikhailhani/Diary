@@ -712,10 +712,8 @@ class _EditorPageState extends State<EditorPage> {
   Widget page() {
     final drawing = mode == EditorMode.draw && tool != DrawTool.hand;
     final image = selected;
-    // تثبيت حجم الخط حتى لا يتغير موضع النص بتغير إعدادات الهاتف.
-    return MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
-      child: Stack(
+    // أبعاد الصفحة الداخلية ثابتة، مع احترام تكبير النص الذي يختاره المستخدم.
+    return Stack(
         key: pageKey,
         children: [
           Positioned.fill(
@@ -771,7 +769,6 @@ class _EditorPageState extends State<EditorPage> {
             handleWidget(image, _Handle.rotate),
           ],
         ],
-      ),
     );
   }
 
@@ -1279,3 +1276,4 @@ class _EditorPageState extends State<EditorPage> {
     );
   }
 }
+

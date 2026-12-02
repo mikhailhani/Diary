@@ -6,6 +6,8 @@ import 'theme.dart';
 
 /// إعدادات التطبيق نفسه.
 class AppSettings {
+  static Future<void> _saveQueue = Future<void>.value();
+
   const AppSettings({
     this.scene = 0,
     this.animate = true,
@@ -18,7 +20,7 @@ class AppSettings {
   final int scene;
   final bool animate;
 
-  /// 0 بالتناوب، 1 آيات، 2 أشعار، 3 إخفاء.
+  /// 0 بالتناوب، 1 أفكار، 2 أسئلة، 3 إخفاء.
   final int daily;
 
   /// حجم خط المذكرات الجديدة.
@@ -58,16 +60,21 @@ class AppSettings {
 
   Future<void> save() async {
     appSettings.value = this;
-    try {
-      final p = await SharedPreferences.getInstance();
-      await p.setInt('app_scene', scene);
-      await p.setBool('app_animate', animate);
-      await p.setInt('app_daily', daily);
-      await p.setInt('app_font_size', fontSize);
-      await p.setString('app_name', name);
-    } catch (error) {
-      debugPrint('Settings save failed: $error');
-    }
+    _saveQueue = _saveQueue.then((_) async {
+      try {
+        final p = await SharedPreferences.getInstance();
+        await Future.wait([
+          p.setInt('app_scene', scene),
+          p.setBool('app_animate', animate),
+          p.setInt('app_daily', daily),
+          p.setInt('app_font_size', fontSize),
+          p.setString('app_name', name),
+        ]);
+      } catch (error) {
+        debugPrint('Settings save failed: $error');
+      }
+    });
+    await _saveQueue;
   }
 }
 
@@ -154,9 +161,9 @@ class _AppSettingsPageState extends State<AppSettingsPage> {
             title('رسالة اليوم'),
             choices(
               const [
-                (0, 'بالتناوب'),
-                (1, 'آيات'),
-                (2, 'أشعار'),
+                (0, 'أفكار وأسئلة'),
+                (1, 'أفكار'),
+                (2, 'أسئلة'),
                 (3, 'إخفاء'),
               ],
               s.daily,
@@ -193,3 +200,4 @@ class _AppSettingsPageState extends State<AppSettingsPage> {
     );
   }
 }
+
