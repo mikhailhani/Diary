@@ -9,54 +9,63 @@ import 'writing.dart';
 /// مكتبة الإدراج: تعيد النص المختار أو null.
 Future<String?> showLibrary(BuildContext context) {
   String quote(DailyMessage m) => '«${m.text}»\n— ${m.source}\n';
-  // لكل قسم: قائمة من (العنوان الظاهر، النص المُدرج).
-  final sections = <String, List<(String, String)>>{
-    'قوالب': [for (final e in writingTemplates.entries) (e.key, e.value)],
+
+  // لكل قسم: دالة تبني قائمة من (العنوان الظاهر، النص المُدرج)
+  // عند أول فتح للقسم فقط، ثم تُحفظ.
+  final builders = <String, List<(String, String)> Function()>{
+    'قوالب': () => [for (final e in writingTemplates.entries) (e.key, e.value)],
     for (final group in promptGroups.entries)
-      group.key: [for (final q in group.value) (q, '✦ $q\n')],
-    'آيات': [for (final m in verses) ('${m.text}\n${m.source}', quote(m))],
-    'أشعار': [for (final m in poems) ('${m.text}\n${m.source}', quote(m))],
-    'زخارف': [
+      group.key: () => [for (final q in group.value) (q, '✦ $q\n')],
+    'آيات': () => [for (final m in verses) ('${m.text}\n${m.source}', quote(m))],
+    'أشعار': () => [for (final m in poems) ('${m.text}\n${m.source}', quote(m))],
+    'زخارف': () => [
       for (final e in writingDecorations.entries)
-        ('${e.key}   ${e.value.trim()}', e.value),
+        ('${e.key} ${e.value.trim()}', e.value),
     ],
   };
-  var chosen = sections.keys.first;
+  final cache = <String, List<(String, String)>>{};
+  List<(String, String)> itemsOf(String name) =>
+      cache[name] ??= builders[name]!();
+
+  var chosen = builders.keys.first;
   return showModalBottomSheet<String>(
     context: context,
     backgroundColor: surface,
     isScrollControlled: true,
     shape: const PixelBorder(),
     builder: (context) => StatefulBuilder(
-      builder: (context, setSheet) => SafeArea(
-        child: SizedBox(
-          height: MediaQuery.sizeOf(context).height * 0.7,
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  'مكتبة الكتابة',
-                  style: pixelText(24, color: firefly),
+      builder: (context, setSheet) {
+        final items = itemsOf(chosen);
+        return SafeArea(
+          child: SizedBox(
+            height: MediaQuery.sizeOf(context).height * 0.7,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    'مكتبة الكتابة',
+                    style: pixelText(24, color: firefly),
+                  ),
                 ),
-              ),
-              ToolRow(
-                children: [
-                  for (final name in sections.keys)
-                    ToolPill(
-                      label: name,
-                      selected: chosen == name,
-                      onTap: () => setSheet(() => chosen = name),
-                    ),
-                ],
-              ),
-              Expanded(
-                child: ListView(
-                  key: ValueKey(chosen),
-                  padding: const EdgeInsets.all(12),
+                ToolRow(
                   children: [
-                    for (final (title, text) in sections[chosen]!)
-                      Padding(
+                    for (final name in builders.keys)
+                      ToolPill(
+                        label: name,
+                        selected: chosen == name,
+                        onTap: () => setSheet(() => chosen = name),
+                      ),
+                  ],
+                ),
+                Expanded(
+                  child: ListView.builder(
+                    key: ValueKey(chosen),
+                    padding: const EdgeInsets.all(12),
+                    itemCount: items.length,
+                    itemBuilder: (context, index) {
+                      final (title, text) = items[index];
+                      return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Material(
                           color: bg,
@@ -69,14 +78,15 @@ Future<String?> showLibrary(BuildContext context) {
                             ),
                           ),
                         ),
-                      ),
-                  ],
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     ),
   );
 }

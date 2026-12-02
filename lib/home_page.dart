@@ -11,6 +11,12 @@ import 'settings_page.dart';
 import 'store.dart';
 import 'theme.dart';
 
+typedef _HomeView = ({
+  List<String> usedMoods,
+  String? activeMood,
+  List<DiaryEntry> filtered,
+});
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.store});
 
@@ -197,21 +203,53 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  final _titleKeys = Expando<String>('title');
+  final _contentKeys = Expando<String>('content');
+  List<DiaryEntry>? _cachedFor;
+  String? _cachedSearch;
+  String? _cachedMood;
+  late _HomeView _cached;
+
+  _HomeView _view() {
+    if (!identical(_cachedFor, entries) ||
+        _cachedSearch != search ||
+        _cachedMood != moodFilter) {
+      _cachedFor = entries;
+      _cachedSearch = search;
+      _cachedMood = moodFilter;
+      final query = searchNormalize(search);
+      final usedMoods = [
+        for (final mood in moods)
+          if (entries.any((e) => e.mood == mood)) mood,
+      ];
+      final activeMood = usedMoods.contains(moodFilter) ? moodFilter : null;
+      final filtered = [
+        for (final e in entries)
+          if ((activeMood == null || e.mood == activeMood) &&
+              (query.isEmpty ||
+                  (_titleKeys[e] ??= searchNormalize(e.title)).contains(
+                    query,
+                  ) ||
+                  (_contentKeys[e] ??= searchNormalize(e.content)).contains(
+                    query,
+                  )))
+            e,
+      ];
+      _cached = (
+        usedMoods: usedMoods,
+        activeMood: activeMood,
+        filtered: filtered,
+      );
+    }
+    return _cached;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final query = searchNormalize(search);
-    final usedMoods = [
-      for (final mood in moods)
-        if (entries.any((e) => e.mood == mood)) mood,
-    ];
-    final activeMood = usedMoods.contains(moodFilter) ? moodFilter : null;
-    final filtered = [
-      for (final e in entries)
-        if ((activeMood == null || e.mood == activeMood) &&
-            (searchNormalize(e.title).contains(query) ||
-                searchNormalize(e.content).contains(query)))
-          e,
-    ];
+    final view = _view();
+    final usedMoods = view.usedMoods;
+    final activeMood = view.activeMood;
+    final filtered = view.filtered;
 
     final rows = filtered.isEmpty ? 1 : filtered.length;
 
