@@ -24,6 +24,9 @@ class PixelBorder extends OutlinedBorder {
 
   final double step;
 
+  static final Paint _light = Paint()..color = const Color(0x22FFFFFF);
+  static final Paint _shade = Paint()..color = const Color(0x55000000);
+
   Path _path(Rect r) {
     final s = step;
     return Path()
@@ -64,8 +67,8 @@ class PixelBorder extends OutlinedBorder {
     final box = rect.deflate(side.width);
     final s = 2 * step;
     if (box.width > 3 * s && box.height > 3 * s) {
-      final light = Paint()..color = const Color(0x22FFFFFF);
-      final shade = Paint()..color = const Color(0x55000000);
+      final light = _light;
+      final shade = _shade;
       canvas
         ..drawRect(
           Rect.fromLTRB(box.left + s, box.top, box.right - s, box.top + 3),
@@ -130,7 +133,7 @@ class PixelDivider extends StatelessWidget {
     return SizedBox(
       height: height,
       width: double.infinity,
-      child: const CustomPaint(painter: _DashPainter()),
+      child: const RepaintBoundary(child: CustomPaint(painter: _DashPainter())),
     );
   }
 }

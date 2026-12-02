@@ -52,7 +52,7 @@ class BlockStrip extends StatelessWidget {
     return const SizedBox(
       height: groundHeight,
       width: double.infinity,
-      child: CustomPaint(painter: _StripPainter()),
+      child: RepaintBoundary(child: CustomPaint(painter: _StripPainter())),
     );
   }
 }

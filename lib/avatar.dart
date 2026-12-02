@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -481,7 +483,9 @@ class MoodFace extends StatelessWidget {
         width: 14 * pixel,
         height: 14 * pixel,
         color: moss.withValues(alpha: 0.35),
-        child: CustomPaint(painter: _FacePainter(look, mood, pixel)),
+        child: RepaintBoundary(
+          child: CustomPaint(painter: _FacePainter(look, mood, pixel)),
+        ),
       ),
     );
   }
@@ -529,7 +533,9 @@ class AvatarPreview extends StatelessWidget {
     return SizedBox(
       width: 80,
       height: 140,
-      child: CustomPaint(painter: _PreviewPainter(look)),
+      child: RepaintBoundary(
+        child: CustomPaint(painter: _PreviewPainter(look)),
+      ),
     );
   }
 }
@@ -624,6 +630,9 @@ class _LivingLayerState extends State<LivingLayer>
   );
   Offset tapped = Offset.zero;
 
+  /// Recorded avatar poses, replayed instead of redrawn every frame.
+  final frames = _AvatarFrames();
+
   void sync() {
     if (widget.moving &&
         LivingLayer.animate &&
@@ -650,6 +659,7 @@ class _LivingLayerState extends State<LivingLayer>
   void dispose() {
     clock.dispose();
     burst.dispose();
+    frames.clear();
     super.dispose();
   }
 
@@ -671,10 +681,44 @@ class _LivingLayerState extends State<LivingLayer>
             widget.period,
             widget.look,
             widget.mood,
+            frames,
           ),
         ),
       ),
     );
+  }
+}
+
+/// The avatar changes only in discrete steps (breathing, blink, wave,
+/// arm swing, shake, mood marks). Each distinct pose is recorded once.
+class _AvatarFrames {
+  AvatarLook? _look;
+  String? _mood;
+  final _pictures = <int, ui.Picture>{};
+
+  void clear() => _pictures.clear();
+
+  ui.Picture at(AvatarLook look, String? mood, double time, double px) {
+    if (_look != look || _mood != mood) {
+      _pictures.clear();
+      _look = look;
+      _mood = mood;
+    }
+    // Same expressions paintAvatar uses to pick the pose.
+    final key =
+        ((time / 0.75).floor().isOdd ? 1 : 0) |
+        (time % 4 > 3.75 ? 2 : 0) |
+        (time % 6 < 2.4 ? 4 : 0) |
+        ((time * 4).floor().isOdd ? 8 : 0) |
+        ((time * 8).floor().isOdd ? 16 : 0) |
+        (((time * 2).floor() % 3) << 5);
+    return _pictures[key] ??= _record(look, mood, time, px);
+  }
+
+  ui.Picture _record(AvatarLook look, String? mood, double time, double px) {
+    final recorder = ui.PictureRecorder();
+    paintAvatar(Canvas(recorder), Offset.zero, px, look, time, mood: mood);
+    return recorder.endRecording();
   }
 }
 
@@ -686,6 +730,7 @@ class _LivingPainter extends CustomPainter {
     this.period,
     this.look,
     this.mood,
+    this.frames,
   ) : super(repaint: Listenable.merge([clock, burst]));
 
   final Animation<double> clock;
@@ -694,6 +739,7 @@ class _LivingPainter extends CustomPainter {
   final SceneTime period;
   final AvatarLook look;
   final String? mood;
+  final _AvatarFrames frames;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -706,14 +752,10 @@ class _LivingPainter extends CustomPainter {
     final jump = burst.isAnimating
         ? (burst.value < 0.5 ? burst.value : 1 - burst.value) * 20
         : 0.0;
-    paintAvatar(
-      canvas,
-      Offset(18, size.height - groundHeight - 26 * px + 3 - jump),
-      px,
-      look,
-      t * 12,
-      mood: mood,
-    );
+    canvas.save();
+    canvas.translate(18, size.height - groundHeight - 26 * px + 3 - jump);
+    canvas.drawPicture(frames.at(look, mood, t * 12, px));
+    canvas.restore();
     if (burst.isAnimating) paintBurst(canvas, tapped, burst.value, period);
     canvas.restore();
   }
