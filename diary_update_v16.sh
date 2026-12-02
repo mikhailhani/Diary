@@ -30,6 +30,67 @@ restore() {
 
 write_files() {
   mkdir -p lib test
+  mkdir -p 'android/app/src/main/res/drawable'
+  cat > 'android/app/src/main/res/drawable/launch_background.xml' <<'DIARY_EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#0B130E" />
+        </shape>
+    </item>
+    <item
+        android:drawable="@drawable/launch_book"
+        android:gravity="center" />
+</layer-list>
+
+DIARY_EOF
+  mkdir -p 'android/app/src/main/res/drawable'
+  cat > 'android/app/src/main/res/drawable/launch_book.xml' <<'DIARY_EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path android:fillColor="#3F6B40" android:pathData="M7,8h24v48H7z" />
+    <path android:fillColor="#9CCB6B" android:pathData="M31,8h26v48H31z" />
+    <path android:fillColor="#EEF3E2" android:pathData="M11,12h16v39H11z" />
+    <path android:fillColor="#EEF3E2" android:pathData="M35,12h18v39H35z" />
+    <path android:fillColor="#F2D675" android:pathData="M28,8h5v48h-5z" />
+    <path android:fillColor="#95AC98" android:pathData="M14,18h10v2H14zM14,24h10v2H14zM14,30h8v2h-8zM38,18h12v2H38zM38,24h12v2H38zM38,30h9v2h-9z" />
+    <path android:fillColor="#3F6B40" android:pathData="M7,52h24v4H7zM31,52h26v4H31z" />
+</vector>
+
+DIARY_EOF
+  mkdir -p 'android/app/src/main/res/values'
+  cat > 'android/app/src/main/res/values/styles.xml' <<'DIARY_EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keep the forest-book splash visible until Flutter paints its first frame. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+</resources>
+
+DIARY_EOF
+  mkdir -p 'android/app/src/main/res/values-night'
+  cat > 'android/app/src/main/res/values-night/styles.xml' <<'DIARY_EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keep the forest-book splash visible until Flutter paints its first frame. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+</resources>
+
+DIARY_EOF
   cat > 'lib/app_settings.dart' <<'DIARY_EOF'
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
