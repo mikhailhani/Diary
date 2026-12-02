@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:diary/app_settings.dart';
 import 'package:diary/avatar.dart';
+import 'package:diary/intro_scene.dart';
 import 'package:diary/main.dart';
 import 'package:diary/models.dart';
 import 'package:diary/store.dart';
@@ -14,13 +15,66 @@ void usePhoneScreen(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+void useScreen(WidgetTester tester, double width, double height) {
+  tester.view.physicalSize = Size(width, height);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 void main() {
   // الحركة المستمرة تمنع pumpAndSettle من الانتهاء.
   LivingLayer.animate = false;
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     appSettings.value = const AppSettings();
+    // مشهد البداية له اختباراته الخاصة، وغيرها يبدأ من الصفحة الرئيسية.
+    IntroGate.enabled = false;
   });
+
+  testWidgets('The opening scene shows the character, then opens the diary', (
+    tester,
+  ) async {
+    IntroGate.enabled = true;
+    usePhoneScreen(tester);
+    await tester.pumpWidget(DiaryApp(store: MemoryStore()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(find.byKey(const ValueKey('intro-scene')), findsOneWidget);
+    expect(find.byKey(const ValueKey('intro-title')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('intro-scene')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(find.byKey(const ValueKey('intro-scene')), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.text('مذكراتي.'), findsOneWidget);
+  });
+
+  for (final size in const [
+    Size(360, 800),
+    Size(320, 568),
+    Size(800, 1280),
+    Size(800, 360),
+  ]) {
+    testWidgets(
+      'The opening scene fits a ${size.width.toInt()}x${size.height.toInt()} screen',
+      (tester) async {
+        IntroGate.enabled = true;
+        useScreen(tester, size.width, size.height);
+        await tester.pumpWidget(DiaryApp(store: MemoryStore()));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 900));
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const ValueKey('intro-scene')), findsOneWidget);
+
+        await tester.tap(find.byKey(const ValueKey('intro-scene')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 900));
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const ValueKey('intro-scene')), findsNothing);
+      },
+    );
+  }
 
   testWidgets('The character can be customized', (tester) async {
     usePhoneScreen(tester);

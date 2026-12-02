@@ -2,6 +2,6 @@
 <resources>
     <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
-        <item name="android:windowSplashScreenBackground">#0B130E</item>
+        <item name="android:windowSplashScreenBackground">#C8D6D4</item>
     </style>
 </resources>

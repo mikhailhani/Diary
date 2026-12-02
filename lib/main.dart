@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'home_page.dart';
+import 'intro_scene.dart';
 import 'store.dart';
 import 'theme.dart';
 
@@ -22,7 +23,7 @@ class DiaryApp extends StatelessWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       title: 'مذكراتي',
       theme: buildTheme(),
-      home: HomePage(store: store),
+      home: IntroGate(child: HomePage(store: store)),
     );
   }
 }

@@ -2,11 +2,10 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#0B130E" />
+            <gradient
+                android:angle="270"
+                android:startColor="#9CC9E4"
+                android:endColor="#F3E3C3" />
         </shape>
     </item>
-    <item
-        android:drawable="@drawable/launch_book"
-        android:gravity="center" />
 </layer-list>
-
